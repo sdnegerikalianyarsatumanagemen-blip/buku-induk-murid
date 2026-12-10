@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>TPPK SD Negeri Kalianyar 1 - Kec. Wonosalam, Kab. Demak</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary-navy: #1e3a8a;
+      --accent-teal: #0d9488;
+      --soft-bg: #f1f5f9;
+    }
+    body {
+      background-color: var(--soft-bg);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #1e293b;
+    }
+    .hero-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+      color: white;
+      padding: 24px 0;
+      border-bottom: 4px solid #f59e0b;
+    }
+    .stat-card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      transition: transform 0.2s;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+    .nav-pills .nav-link {
+      color: #334155;
+      font-weight: 600;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+    .nav-pills .nav-link.active {
+      background-color: var(--primary-navy);
+      color: white;
+    }
+    .card-box {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .table-sm th {
+      background-color: #1e3a8a;
+      color: white;
+      font-size: 0.82rem;
+      vertical-align: middle;
+    }
+    .table-sm td {
+      font-size: 0.83rem;
+      vertical-align: middle;
+    }
+    .badge-darurat {
+      background-color: #dc2626;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER SEKOLAH -->
+<header class="hero-header">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge bg-warning text-dark mb-1">Permendikbudristek No. 46 Tahun 2023</span>
+        <h4 class="mb-0 fw-bold">TIM PENCEGAHAN DAN PENANGANAN KEKERASAN (TPPK)</h4>
+        <p class="mb-0 text-light opacity-75">SD Negeri Kalianyar 1 &bull; Kecamatan Wonosalam, Kabupaten Demak</p>
+      </div>
+      <div>
+        <button id="btnShowLogin" class="btn btn-outline-light btn-sm px-3" data-bs-toggle="modal" data-bs-target="#loginModal">
+          <i class="bi bi-shield-lock me-1"></i> Login Admin TPPK
+        </button>
+        <div id="adminBadgeArea" class="d-none text-end">
+          <span class="badge bg-success mb-1" id="adminUserLabel">Admin Aktif</span><br>
+          <button class="btn btn-danger btn-sm" onclick="logoutAdmin()"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container my-4">
+
+  <!-- STATISTIK RINGKAS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card stat-card p-3 border-start border-4 border-primary">
+        <div class="text-muted small fw-semibold">TOTAL LAPORAN MASUK</div>
+        <div class="fs-3 fw-bold text-primary" id="statTotal">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card stat-card p-3 border-start border-4 border-warning">
+        <div class="text-muted small fw-semibold">KASUS DALAM PROSES</div>
+        <div class="fs-3 fw-bold text-warning" id="statProses">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card stat-card p-3 border-start border-4 border-success">
+        <div class="text-muted small fw-semibold">KASUS SELESAI / TUNTAS</div>
+        <div class="fs-3 fw-bold text-success" id="statSelesai">0</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card stat-card p-3 border-start border-4 border-danger">
+        <div class="text-muted small fw-semibold">KASUS DARURAT / RUJUKAN</div>
+        <div class="fs-3 fw-bold text-danger" id="statDarurat">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGASI UTAMA -->
+  <ul class="nav nav-tabs mb-4" id="mainTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active fw-bold" id="tab-aduan-btn" data-bs-toggle="tab" data-bs-target="#tab-aduan" type="button">
+        <i class="bi bi-megaphone-fill text-danger me-1"></i> Form Kirim Aduan Kekerasan
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-bold" id="tab-info-btn" data-bs-toggle="tab" data-bs-target="#tab-info" type="button">
+        <i class="bi bi-info-circle-fill text-primary me-1"></i> Protokol Darurat, Rujukan & Struktur TPPK
+      </button>
+    </li>
+    <li class="nav-item d-none" id="navAdminItem" role="presentation">
+      <button class="nav-link fw-bold text-success" id="tab-admin-btn" data-bs-toggle="tab" data-bs-target="#tab-admin" type="button">
+        <i class="bi bi-kanban-fill me-1"></i> Panel Admin: Pencegahan & Penanganan Kekerasan (7 Modul)
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- TAB 1: FORM KIRIM ADUAN BENTUK KEKERASAN -->
+    <div class="tab-pane fade show active" id="tab-aduan">
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card-box">
+            <h5 class="fw-bold text-primary mb-1"><i class="bi bi-pencil-square me-2"></i>Formulir Kirim Aduan Bentuk Kekerasan</h5>
+            <p class="text-muted small mb-3">Sampaikan laporan dugaan kekerasan atau perundungan di lingkungan SD Negeri Kalianyar 1. Kerahasiaan pelapor dijamin sepenuhnya.</p>
+
+            <div id="alertAduan"></div>
+
+            <form id="formAduan" onsubmit="handleKirimAduan(event)">
+              <!-- PILIHAN IDENTITAS PELAPOR -->
+              <div class="mb-3">
+                <label class="form-label fw-bold">Identitas Pelapor <span class="text-danger">*</span></label>
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <div class="form-check border rounded p-3 bg-light">
+                      <input class="form-check-input" type="radio" name="pilihanIdentitas" id="idRahasia" value="1. Rahasiakan Identitas Saya" checked onchange="toggleIdentitasPelapor()">
+                      <label class="form-check-label fw-semibold" for="idRahasia">
+                        1. Rahasiakan Identitas Saya
+                      </label>
+                      <div class="small text-muted">Nama Anda tidak dicantumkan (Anonim) & dilindungi sistem.</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check border rounded p-3 bg-light">
+                      <input class="form-check-input" type="radio" name="pilihanIdentitas" id="idSertakan" value="2. Sertakan Identitas Saya" onchange="toggleIdentitasPelapor()">
+                      <label class="form-check-label fw-semibold" for="idSertakan">
+                        2. Sertakan Identitas Saya
+                      </label>
+                      <div class="small text-muted">Sertakan nama/inisial dan kontak agar mudah dihubungi TPPK.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DETAIL PELAPOR -->
+              <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold">Peran Pelapor <span class="text-danger">*</span></label>
+                  <select class="form-select" id="peranPelapor" required>
+                    <option value="Siswa">Siswa</option>
+                    <option value="Orang Tua / Wali Murid">Orang Tua / Wali Murid</option>
+                    <option value="Guru / Tenaga Kependidikan">Guru / Tenaga Kependidikan</option>
+                    <option value="Masyarakat / Saksi">Masyarakat / Saksi</option>
+                  </select>
+                </div>
+                <div class="col-md-4" id="boxNamaPelapor" style="display:none;">
+                  <label class="form-label fw-semibold">Nama Pelapor <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="namaPelapor" placeholder="Contoh: Ibu Siti / Ananda R.">
+                </div>
+                <div class="col-md-4" id="boxKontakPelapor" style="display:none;">
+                  <label class="form-label fw-semibold">No. HP / WhatsApp</label>
+                  <input type="text" class="form-control" id="kontakPelapor" placeholder="08xxxxxxxxxx">
+                </div>
+              </div>
+
+              <!-- KORBAN & NAMA TERLAPOR -->
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Nama Korban (Inisial / Kelas) <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="namaKorban" placeholder="Contoh: Ananda R. (Kelas 4)" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Nama Terlapor <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="namaTerlapor" placeholder="Contoh: Ananda D. (Kelas 4) / Nama Terlapor" required>
+                </div>
+              </div>
+
+              <!-- BENTUK BULLYING / KEKERASAN -->
+              <div class="mb-3">
+                <label class="form-label fw-bold">Bentuk Bullying / Kekerasan <span class="text-danger">*</span></label>
+                <select class="form-select" id="bentukKekerasan" required>
+                  <option value="">-- Pilih Bentuk Kekerasan / Bullying --</option>
+                  <option value="Kekerasan Fisik">Kekerasan Fisik</option>
+                  <option value="Bullying (perundungan)">Bullying (perundungan)</option>
+                  <option value="Kekerasan Psikis">Kekerasan Psikis</option>
+                  <option value="Kekerasan Seksual">Kekerasan Seksual</option>
+                  <option value="Diskriminasi dan Intoleransi">Diskriminasi dan Intoleransi</option>
+                  <option value="Sosial/Emosional">Sosial/Emosional</option>
+                  <option value="Cyberbullying">Cyberbullying</option>
+                </select>
+              </div>
+
+              <!-- LOKASI & KRONOLOGI -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Lokasi & Waktu Kejadian <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="lokasiWaktu" placeholder="Contoh: Halaman Belakang Sekolah, 10 Desember 2026 Pukul 09.30" required>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-semibold">Kronologi Singkat Kejadian <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="kronologi" rows="4" placeholder="Jelaskan secara singkat apa yang terjadi, saksi yang melihat (jika ada), dan kondisi korban saat ini..." required></textarea>
+              </div>
+
+              <button type="submit" id="btnSubmitAduan" class="btn btn-primary px-4 py-2 fw-bold">
+                <i class="bi bi-send-fill me-2"></i>Kirim Laporan Aduan
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- SIDEBAR INFO REKAP & DARURAT -->
+        <div class="col-lg-4">
+          <div class="card-box border-top border-4 border-danger">
+            <h6 class="fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>Kontak Darurat & Rujukan Demak</h6>
+            <ul class="list-group list-group-flush small mt-2">
+              <li class="list-group-item px-0"><strong>UPTD PPA Kab. Demak:</strong> (0291) 685xxx / SAPA 129</li>
+              <li class="list-group-item px-0"><strong>Puskesmas Wonosalam 1/2:</strong> IGD 24 Jam</li>
+              <li class="list-group-item px-0"><strong>Unit PPA Polres Demak:</strong> 110 / (0291) 685110</li>
+              <li class="list-group-item px-0"><strong>Dindikbud Kab. Demak:</strong> (0291) 685242</li>
+            </ul>
+          </div>
+
+          <div class="card-box">
+            <h6 class="fw-bold text-primary mb-2">Rekapitulasi Bentuk Kekerasan</h6>
+            <div id="rekapJenisList" class="small text-muted">Memuat data...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PROTOKOL DARURAT & STRUKTUR TPPK -->
+    <div class="tab-pane fade" id="tab-info">
+      <div class="card-box">
+        <h5 class="fw-bold text-danger mb-3"><i class="bi bi-lightning-charge-fill me-1"></i>Prosedur Standar Respon Darurat (Golden Hour Protocol &lt; 60 Menit)</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm" id="tblPublicDarurat">
+            <thead>
+              <tr>
+                <th>Tahap</th>
+                <th>Rentang Waktu</th>
+                <th>Tindakan Wajib Dilakukan</th>
+                <th>Protokol Perlindungan Korban & TKP</th>
+                <th>Koordinasi Eksternal</th>
+                <th>PIC Pelaksana</th>
+                <th>Larangan Keras (DO NOT)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-hospital-fill me-1"></i>Direktori Layanan Spesialis & Jejaring Rujukan (Kec. Wonosalam - Kab. Demak)</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm" id="tblPublicRujukan">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Instansi</th>
+                <th>Bidang Layanan</th>
+                <th>Alamat / Wilayah Kerja</th>
+                <th>Kontak Darurat</th>
+                <th>PIC / Narahubung</th>
+                <th>Estimasi Respon</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h5 class="fw-bold text-success mb-3"><i class="bi bi-people-fill me-1"></i>Struktur Tim Pencegahan & Penanganan Kekerasan (TPPK) SD Negeri Kalianyar 1</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm" id="tblPublicStruktur">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Jabatan dalam TPPK</th>
+                <th>Unsur Perwakilan</th>
+                <th>Nama Lengkap & NIP</th>
+                <th>Nomor HP / WA</th>
+                <th>Tugas Pokok Utama</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PANEL ADMIN (7 MODUL PENCEGAHAN DAN PENANGANAN KEKERASAN) -->
+    <div class="tab-pane fade" id="tab-admin">
+      <div class="card-box">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div>
+            <h5 class="fw-bold text-primary mb-0">Manajemen Pencegahan dan Penanganan Kekerasan (TPPK)</h5>
+            <small class="text-muted">SD Negeri Kalianyar 1 Kecamatan Wonosalam Kabupaten Demak</small>
+          </div>
+          <button class="btn btn-outline-primary btn-sm" onclick="loadAdminData()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh Data</button>
+        </div>
+
+        <div class="row">
+          <!-- MENU 7 MODUL -->
+          <div class="col-md-3 mb-3">
+            <div class="nav flex-column nav-pills" id="adminSubTabs" role="tablist">
+              <button class="nav-link active text-start" data-bs-toggle="pill" data-bs-target="#mod1" type="button">
+                1. Penerimaan Laporan & Pengaduan Kasus Kekerasan
+              </button>
+              <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#mod2" type="button">
+                2. Pemeriksaan, Klarifikasi, dan Investigasi Kasus
+              </button>
+              <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#mod3" type="button">
+                3. Pengambilan Keputusan & Rekomendasi Sanksi Disiplin Positif
+              </button>
+              <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#mod4" type="button">
+                4. Pendampingan, Konseling, dan Pemulihan Korban, Saksi, Pelaku
+              </button>
+              <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#mod5" type="button">
+                5. Mekanisme Rujukan Eksternal Layanan Spesialis
+              </button>
+              <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#mod6" type="button">
+                6. Kerahasiaan, Perlindungan Saksi/Pelapor, & Keamanan Dokumen
+              </button>
+              <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#mod7" type="button">
+                7. Penanganan Kasus Darurat (Emergency Protocol)
+              </button>
+            </div>
+          </div>
+
+          <!-- KONTEN 7 MODUL -->
+          <div class="col-md-9">
+            <div class="tab-content border rounded p-3 bg-light">
+
+              <!-- MODUL 1 -->
+              <div class="tab-pane fade show active" id="mod1">
+                <h6 class="fw-bold text-primary">1. Penerimaan Laporan dan Pengaduan Kasus Kekerasan</h6>
+                <p class="small text-muted">Register aduan masuk & pembaruan status penanganan kasus.</p>
+                <form class="row g-2 mb-3 p-2 bg-white rounded border" onsubmit="submitStatusUpdate(event)">
+                  <div class="col-md-3">
+                    <input type="text" class="form-control form-control-sm" id="updNoReg" placeholder="No. Reg (Mis: REG-2026/002)" required>
+                  </div>
+                  <div class="col-md-3">
+                    <select class="form-select form-select-sm" id="updStatus">
+                      <option value="Dalam Proses">Dalam Proses</option>
+                      <option value="Selesai">Selesai</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <input type="text" class="form-control form-control-sm" id="updPetugas" placeholder="Nama Petugas Penerima TPPK">
+                  </div>
+                  <div class="col-md-2">
+                    <button type="submit" class="btn btn-success btn-sm w-100">Update Status</button>
+                  </div>
+                </form>
+                <div class="table-responsive bg-white">
+                  <table class="table table-bordered table-sm mb-0" id="tblMod1">
+                    <thead>
+                      <tr>
+                        <th>No. Reg</th><th>Tanggal</th><th>Waktu</th><th>Kanal</th><th>Pelapor</th><th>Korban</th><th>Bentuk Kekerasan</th><th>Terlapor</th><th>Lokasi & Waktu</th><th>Kronologi</th><th>Risiko</th><th>Status</th><th>Petugas</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- MODUL 2 -->
+              <div class="tab-pane fade" id="mod2">
+                <h6 class="fw-bold text-primary">2. Pemeriksaan, Klarifikasi, dan Investigasi Kasus (Maks. 7 Hari Kerja)</h6>
+                <form class="row g-2 mb-3 p-2 bg-white rounded border" onsubmit="saveMod2(event)">
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m2_noReg" placeholder="No. Reg Kasus" required></div>
+                  <div class="col-md-3"><input type="date" class="form-control form-control-sm" id="m2_tglMulai" required></div>
+                  <div class="col-md-3"><input type="date" class="form-control form-control-sm" id="m2_target" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m2_tim" placeholder="Tim Pemeriksa TPPK" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m2_korban" placeholder="Hasil Klarifikasi Korban" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m2_saksi" placeholder="Hasil Klarifikasi Saksi"></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m2_terlapor" placeholder="Hasil Klarifikasi Terlapor" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m2_bukti" placeholder="Alat Bukti (CCTV/Foto/Chat/Visum)"></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m2_analisis" placeholder="Analisis Fakta & Kronologi" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m2_kesimpulan" placeholder="Kesimpulan Pembuktian" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m2_bap" placeholder="No. BAP (Mis: BAP-TPPK/003/XII/2026)" required></div>
+                  <div class="col-md-4">
+                    <select class="form-select form-select-sm" id="m2_status">
+                      <option value="Dalam Proses">Dalam Proses</option>
+                      <option value="Selesai">Selesai</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4"><button type="submit" class="btn btn-primary btn-sm w-100">+ Tambah Berita Acara Pemeriksaan</button></div>
+                </form>
+                <div class="table-responsive bg-white">
+                  <table class="table table-bordered table-sm mb-0" id="tblMod2">
+                    <thead>
+                      <tr>
+                        <th>No. Reg</th><th>Tgl Mulai</th><th>Target SLA</th><th>Tim Pemeriksa</th><th>Klarifikasi Korban</th><th>Klarifikasi Saksi</th><th>Klarifikasi Terlapor</th><th>Alat Bukti</th><th>Analisis Fakta</th><th>Kesimpulan</th><th>No. BAP</th><th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- MODUL 3 -->
+              <div class="tab-pane fade" id="mod3">
+                <h6 class="fw-bold text-primary">3. Pengambilan Keputusan dan Rekomendasi Sanksi Disiplin Positif</h6>
+                <form class="row g-2 mb-3 p-2 bg-white rounded border" onsubmit="saveMod3(event)">
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m3_noReg" placeholder="No. Reg Kasus" required></div>
+                  <div class="col-md-3"><input type="date" class="form-control form-control-sm" id="m3_tgl" required></div>
+                  <div class="col-md-6"><input type="text" class="form-control form-control-sm" id="m3_peserta" placeholder="Peserta Rapat Pleno" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m3_keputusan" placeholder="Keputusan Kasus" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m3_kategori" placeholder="Kategori Sanksi Disiplin Positif" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m3_rincian" placeholder="Rincian Pembinaan / Sanksi Edukatif" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m3_pemulihan" placeholder="Bentuk Pemulihan Hak Korban" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m3_ortu" placeholder="Kesepakatan Orang Tua"></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m3_sk" placeholder="No. SK / Rekomendasi KS" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m3_durasi" placeholder="Durasi (Mis: 14 Hari)"></div>
+                  <div class="col-md-5"><input type="text" class="form-control form-control-sm" id="m3_eval" placeholder="Evaluasi Perubahan Perilaku"></div>
+                  <div class="col-md-2">
+                    <select class="form-select form-select-sm" id="m3_status">
+                      <option value="Dalam Proses">Dalam Proses</option>
+                      <option value="Selesai">Selesai</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">+ Simpan</button></div>
+                </form>
+                <div class="table-responsive bg-white">
+                  <table class="table table-bordered table-sm mb-0" id="tblMod3">
+                    <thead>
+                      <tr>
+                        <th>No. Reg</th><th>Tgl Pleno</th><th>Peserta</th><th>Keputusan</th><th>Kategori Sanksi</th><th>Rincian Pembinaan</th><th>Pemulihan Korban</th><th>Kesepakatan Ortu</th><th>No. SK</th><th>Durasi</th><th>Evaluasi</th><th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- MODUL 4 -->
+              <div class="tab-pane fade" id="mod4">
+                <h6 class="fw-bold text-primary">4. Pendampingan, Konseling, dan Pemulihan Korban, Saksi, Pelaku</h6>
+                <form class="row g-2 mb-3 p-2 bg-white rounded border" onsubmit="saveMod4(event)">
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m4_noReg" placeholder="No. Reg Kasus" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m4_subjek" placeholder="Inisial Subjek (Kelas)" required></div>
+                  <div class="col-md-3">
+                    <select class="form-select form-select-sm" id="m4_peran">
+                      <option value="Korban">Korban</option>
+                      <option value="Saksi">Saksi</option>
+                      <option value="Pelaku (Anak)">Pelaku (Anak)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m4_kebutuhan" placeholder="Kebutuhan Pemulihan" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m4_layanan" placeholder="Jenis Layanan Pendampingan" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m4_jadwal" placeholder="Jadwal / Frekuensi Sesi"></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m4_petugas" placeholder="Petugas / Konselor Pendamping" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m4_dukungan" placeholder="Dukungan Akademik & Kelas"></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m4_perkembangan" placeholder="Perkembangan Monitoring"></div>
+                  <div class="col-md-2"><input type="date" class="form-control form-control-sm" id="m4_tglEval"></div>
+                  <div class="col-md-2">
+                    <select class="form-select form-select-sm" id="m4_status">
+                      <option value="Dalam Proses">Dalam Proses</option>
+                      <option value="Tuntas">Tuntas</option>
+                    </select>
+                  </div>
+                  <div class="col-12"><button type="submit" class="btn btn-primary btn-sm">+ Tambah Log Pendampingan & Pemulihan</button></div>
+                </form>
+                <div class="table-responsive bg-white">
+                  <table class="table table-bordered table-sm mb-0" id="tblMod4">
+                    <thead>
+                      <tr>
+                        <th>No. Reg</th><th>Subjek</th><th>Peran</th><th>Kebutuhan</th><th>Jenis Layanan</th><th>Jadwal</th><th>Konselor</th><th>Dukungan Kelas</th><th>Perkembangan</th><th>Tgl Evaluasi</th><th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- MODUL 5 -->
+              <div class="tab-pane fade" id="mod5">
+                <h6 class="fw-bold text-primary">5. Mekanisme Rujukan Eksternal Layanan Spesialis</h6>
+                <form class="row g-2 mb-3 p-2 bg-white rounded border" onsubmit="saveMod5(event)">
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m5_noRuj" placeholder="No. Rujukan (RUJ-2026/002)" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m5_noReg" placeholder="No. Reg Kasus" required></div>
+                  <div class="col-md-3"><input type="date" class="form-control form-control-sm" id="m5_tgl" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m5_anak" placeholder="Inisial Anak (Peran)" required></div>
+                  <div class="col-md-4">
+                    <select class="form-select form-select-sm" id="m5_instansi">
+                      <option value="UPTD PPA Kabupaten Demak">UPTD PPA Kabupaten Demak</option>
+                      <option value="Puskesmas Wonosalam 1">Puskesmas Wonosalam 1</option>
+                      <option value="Puskesmas Wonosalam 2">Puskesmas Wonosalam 2</option>
+                      <option value="Unit PPA Satreskrim Polres Demak">Unit PPA Satreskrim Polres Demak</option>
+                      <option value="Dinas Pendidikan dan Kebudayaan Kab. Demak">Dindikbud Kab. Demak</option>
+                      <option value="PUSPAGA Demak">PUSPAGA Demak</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m5_layanan" placeholder="Jenis Layanan Dibutuhkan" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m5_persetujuan" placeholder="Persetujuan Orang Tua/Wali" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m5_surat" placeholder="Nomor Surat Rujukan"></div>
+                  <div class="col-md-5"><input type="text" class="form-control form-control-sm" id="m5_hasil" placeholder="Tindak Lanjut / Hasil Layanan"></div>
+                  <div class="col-md-3">
+                    <select class="form-select form-select-sm" id="m5_status">
+                      <option value="Dalam Proses">Dalam Proses</option>
+                      <option value="Selesai">Selesai</option>
+                    </select>
+                  </div>
+                  <div class="col-12"><button type="submit" class="btn btn-primary btn-sm">+ Catat Rujukan Eksternal</button></div>
+                </form>
+                <div class="table-responsive bg-white">
+                  <table class="table table-bordered table-sm mb-0" id="tblMod5">
+                    <thead>
+                      <tr>
+                        <th>No. Rujukan</th><th>No. Reg</th><th>Tgl Rujukan</th><th>Inisial Anak</th><th>Instansi Tujuan</th><th>Jenis Layanan</th><th>Persetujuan Ortu</th><th>No. Surat</th><th>Tindak Lanjut</th><th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- MODUL 6 -->
+              <div class="tab-pane fade" id="mod6">
+                <h6 class="fw-bold text-primary">6. Kerahasiaan, Perlindungan Saksi/Pelapor, dan Keamanan Dokumen</h6>
+                <p class="small fw-semibold mb-1">A. Registrasi Perlindungan Pelapor & Saksi</p>
+                <form class="row g-2 mb-3 p-2 bg-white rounded border" onsubmit="saveMod6Prt(event)">
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m6a_kode" placeholder="Kode (PRT-2026/003)" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m6a_noReg" placeholder="No. Reg Kasus" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m6a_samaran" placeholder="Kode Anonim / Samaran" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m6a_subjek" placeholder="Status Subjek (Saksi/Pelapor)" required></div>
+                  <div class="col-md-6"><input type="text" class="form-control form-control-sm" id="m6a_jaminan" placeholder="Bentuk Jaminan Perlindungan" required></div>
+                  <div class="col-md-6"><input type="text" class="form-control form-control-sm" id="m6a_risiko" placeholder="Potensi Risiko / Ancaman Balasan"></div>
+                  <div class="col-md-5"><input type="text" class="form-control form-control-sm" id="m6a_mitigasi" placeholder="Langkah Mitigasi Sekolah" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m6a_pic" placeholder="Penanggung Jawab" required></div>
+                  <div class="col-md-2"><input type="date" class="form-control form-control-sm" id="m6a_tgl" required></div>
+                  <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">+ Simpan</button></div>
+                </form>
+                <div class="table-responsive bg-white mb-4">
+                  <table class="table table-bordered table-sm mb-0" id="tblMod6Prt">
+                    <thead>
+                      <tr>
+                        <th>Kode</th><th>No. Reg</th><th>Kode Samaran</th><th>Subjek</th><th>Jaminan Perlindungan</th><th>Risiko</th><th>Mitigasi</th><th>PIC</th><th>Tgl Mulai</th><th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+
+                <p class="small fw-semibold mb-1">B. Log Kendali Keamanan Arsip Rahasia & Akses Dokumen</p>
+                <form class="row g-2 mb-3 p-2 bg-white rounded border" onsubmit="saveMod6Log(event)">
+                  <div class="col-md-2"><input type="text" class="form-control form-control-sm" id="m6b_no" placeholder="LOG-003" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m6b_waktu" placeholder="2026-12-10 10:00" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m6b_nama" placeholder="Nama Pengakses" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m6b_jabatan" placeholder="Jabatan di TPPK" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m6b_noReg" placeholder="No. Reg Dokumen" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m6b_tujuan" placeholder="Tujuan Akses Dokumen" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m6b_media" placeholder="Media (Lemari Terkunci/Digital)" required></div>
+                  <div class="col-md-2"><button type="submit" class="btn btn-dark btn-sm w-100">+ Log Akses</button></div>
+                </form>
+                <div class="table-responsive bg-white">
+                  <table class="table table-bordered table-sm mb-0" id="tblMod6Log">
+                    <thead>
+                      <tr>
+                        <th>No. Log</th><th>Waktu Akses</th><th>Nama Pengakses</th><th>Jabatan</th><th>No. Reg</th><th>Tujuan</th><th>Media Penyimpanan</th><th>Pakta Integritas</th><th>Otorisasi</th><th>Keterangan</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- MODUL 7 -->
+              <div class="tab-pane fade" id="mod7">
+                <h6 class="fw-bold text-danger">7. Penanganan Kasus Darurat (Emergency Protocol &lt; 60 Menit)</h6>
+                <form class="row g-2 mb-3 p-2 bg-white rounded border border-danger" onsubmit="saveMod7(event)">
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m7_kode" placeholder="Kode Darurat (EMG-001)" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m7_noReg" placeholder="No. Reg Kasus" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m7_waktuKej" placeholder="Tgl & Jam Kejadian" required></div>
+                  <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="m7_jamResp" placeholder="Jam Respon TPPK" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m7_kondisi" placeholder="Jenis Kondisi Darurat" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m7_evakuasi" placeholder="Tindakan Evakuasi & P3K Awal" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m7_instansi" placeholder="Instansi Darurat Dihubungi" required></div>
+                  <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="m7_ortu" placeholder="Jam Orang Tua Dihubungi" required></div>
+                  <div class="col-md-4">
+                    <select class="form-select form-select-sm" id="m7_status">
+                      <option value="Penanganan Darurat Aktif">Penanganan Darurat Aktif</option>
+                      <option value="Terkendali / Dirujuk">Terkendali / Dirujuk</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4"><button type="submit" class="btn btn-danger btn-sm w-100">+ Aktivasi Log Darurat</button></div>
+                </form>
+                <div class="table-responsive bg-white">
+                  <table class="table table-bordered table-sm mb-0" id="tblMod7">
+                    <thead>
+                      <tr>
+                        <th>Kode Darurat</th><th>No. Reg</th><th>Waktu Kejadian</th><th>Jam Respon</th><th>Kondisi Darurat</th><th>Evakuasi & Medis</th><th>Instansi Dihubungi</th><th>Jam Hub. Ortu</th><th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LOGIN ADMIN -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="bi bi-shield-lock-fill me-2"></i>Login Admin TPPK</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="alertLogin"></div>
+        <form onsubmit="handleLoginAdmin(event)">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">User / Email Admin</label>
+            <input type="text" class="form-control" id="loginUser" placeholder="Masukkan Email/User Admin" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" class="form-control" id="loginPass" placeholder="Masukkan Password" required>
+          </div>
+          <button type="submit" id="btnDoLogin" class="btn btn-primary w-100 fw-bold">Masuk ke Panel TPPK</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let adminToken = sessionStorage.getItem('tppk_admin_token') || '';
+  let adminUser = sessionStorage.getItem('tppk_admin_user') || '';
+
+  window.onload = function() {
+    loadPublicData();
+    if (adminToken) {
+      activateAdminUI(adminUser);
+      loadAdminData();
+    }
+  };
+
+  function toggleIdentitasPelapor() {
+    const isSertakan = document.getElementById('idSertakan').checked;
+    document.getElementById('boxNamaPelapor').style.display = isSertakan ? 'block' : 'none';
+    document.getElementById('boxKontakPelapor').style.display = isSertakan ? 'block' : 'none';
+    document.getElementById('namaPelapor').required = isSertakan;
+  }
+
+  function loadPublicData() {
+    google.script.run.withSuccessHandler(function(res) {
+      document.getElementById('statTotal').innerText = res.stats.total;
+      document.getElementById('statProses').innerText = res.stats.proses;
+      document.getElementById('statSelesai').innerText = res.stats.selesai;
+      document.getElementById('statDarurat').innerText = res.stats.darurat;
+
+      const rekapDiv = document.getElementById('rekapJenisList');
+      rekapDiv.innerHTML = res.rekapJenis.map(item =>
+        `<div class="d-flex justify-content-between border-bottom py-1">
+          <span>${item.jenis}</span>
+          <span class="badge bg-secondary">${item.jumlah}</span>
+        </div>`
+      ).join('');
+
+      renderTableBody('tblPublicDarurat', res.protokolDarurat, [0,1,2,3,4,5,6]);
+      renderTableBody('tblPublicRujukan', res.direktoriRujukan, [0,1,2,3,4,5,7]);
+      renderTableBody('tblPublicStruktur', res.struktur, [0,1,2,3,4,5]);
+    }).getPublicData();
+  }
+
+  function renderTableBody(tableId, rows, colIndexes) {
+    const tbody = document.querySelector(`#${tableId} tbody`);
+    if (!tbody) return;
+    if (!rows || rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${colIndexes.length}" class="text-center text-muted">Belum ada data tercatat.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(r => {
+      const tds = colIndexes.map(idx => `<td>${escapeHtml(r[idx] || '-')}</td>`).join('');
+      return `<tr>${tds}</tr>`;
+    }).join('');
+  }
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function handleKirimAduan(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmitAduan');
+    btn.disabled = true;
+    btn.innerHTML = 'Mengirim laporan...';
+
+    const pilihan = document.querySelector('input[name="pilihanIdentitas"]:checked').value;
+    const payload = {
+      pilihanIdentitas: pilihan,
+      peranPelapor: document.getElementById('peranPelapor').value,
+      namaPelapor: document.getElementById('namaPelapor').value,
+      kontakPelapor: document.getElementById('kontakPelapor').value,
+      namaKorban: document.getElementById('namaKorban').value,
+      namaTerlapor: document.getElementById('namaTerlapor').value,
+      bentukKekerasan: document.getElementById('bentukKekerasan').value,
+      lokasiWaktu: document.getElementById('lokasiWaktu').value,
+      kronologi: document.getElementById('kronologi').value
+    };
+
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Kirim Laporan Aduan';
+      const alertBox = document.getElementById('alertAduan');
+      if (res.success) {
+        alertBox.innerHTML = `<div class="alert alert-success"><strong>Berhasil!</strong> ${res.pesan}</div>`;
+        document.getElementById('formAduan').reset();
+        toggleIdentitasPelapor();
+        loadPublicData();
+        if (adminToken) loadAdminData();
+      } else {
+        alertBox.innerHTML = `<div class="alert alert-danger">${res.pesan}</div>`;
+      }
+    }).submitAduan(payload);
+  }
+
+  function handleLoginAdmin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnDoLogin');
+    btn.disabled = true;
+    btn.innerText = 'Memverifikasi...';
+
+    const u = document.getElementById('loginUser').value;
+    const p = document.getElementById('loginPass').value;
+
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false;
+      btn.innerText = 'Masuk ke Panel TPPK';
+      if (res.success) {
+        adminToken = res.token;
+        adminUser = res.user;
+        sessionStorage.setItem('tppk_admin_token', adminToken);
+        sessionStorage.setItem('tppk_admin_user', adminUser);
+        bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
+        activateAdminUI(adminUser);
+        loadAdminData();
+      } else {
+        document.getElementById('alertLogin').innerHTML = `<div class="alert alert-danger py-2 small">${res.pesan}</div>`;
+      }
+    }).loginAdmin(u, p);
+  }
+
+  function activateAdminUI(user) {
+    document.getElementById('btnShowLogin').classList.add('d-none');
+    document.getElementById('adminBadgeArea').classList.remove('d-none');
+    document.getElementById('adminUserLabel').innerText = user;
+    document.getElementById('navAdminItem').classList.remove('d-none');
+    const adminTab = new bootstrap.Tab(document.getElementById('tab-admin-btn'));
+    adminTab.show();
+  }
+
+  function logoutAdmin() {
+    sessionStorage.removeItem('tppk_admin_token');
+    sessionStorage.removeItem('tppk_admin_user');
+    adminToken = '';
+    location.reload();
+  }
+
+  function loadAdminData() {
+    if (!adminToken) return;
+    google.script.run.withSuccessHandler(function(data) {
+      renderTableBody('tblMod1', data.mod1, [0,1,2,3,4,5,6,7,8,9,10,11,12]);
+      renderTableBody('tblMod2', data.mod2, [0,1,2,3,4,5,6,7,8,9,10,11]);
+      renderTableBody('tblMod3', data.mod3, [0,1,2,3,4,5,6,7,8,9,10,11]);
+      renderTableBody('tblMod4', data.mod4, [0,1,2,3,4,5,6,7,8,9,10]);
+      renderTableBody('tblMod5', data.mod5Log, [0,1,2,3,4,5,6,7,8,9]);
+      renderTableBody('tblMod6Prt', data.mod6Prt, [0,1,2,3,4,5,6,7,8,9]);
+      renderTableBody('tblMod6Log', data.mod6Log, [0,1,2,3,4,5,6,7,8,9]);
+      renderTableBody('tblMod7', data.mod7Log, [0,1,2,3,4,5,6,7,8]);
+    }).withFailureHandler(function(err) {
+      alert(err.message);
+      logoutAdmin();
+    }).getAdminAllData(adminToken);
+  }
+
+  function submitStatusUpdate(e) {
+    e.preventDefault();
+    google.script.run.withSuccessHandler(function(res) {
+      alert(res.pesan);
+      if (res.success) {
+        loadAdminData();
+        loadPublicData();
+      }
+    }).updateStatusKasus(
+      adminToken,
+      document.getElementById('updNoReg').value,
+      document.getElementById('updStatus').value,
+      document.getElementById('updPetugas').value
+    );
+  }
+
+  function saveMod2(e) {
+    e.preventDefault();
+    const row = [
+      document.getElementById('m2_noReg').value,
+      document.getElementById('m2_tglMulai').value,
+      document.getElementById('m2_target').value,
+      document.getElementById('m2_tim').value,
+      document.getElementById('m2_korban').value,
+      document.getElementById('m2_saksi').value,
+      document.getElementById('m2_terlapor').value,
+      document.getElementById('m2_bukti').value,
+      document.getElementById('m2_analisis').value,
+      document.getElementById('m2_kesimpulan').value,
+      document.getElementById('m2_bap').value,
+      document.getElementById('m2_status').value
+    ];
+    sendAdminRecord('MOD-02', row, e.target);
+  }
+
+  function saveMod3(e) {
+    e.preventDefault();
+    const row = [
+      document.getElementById('m3_noReg').value,
+      document.getElementById('m3_tgl').value,
+      document.getElementById('m3_peserta').value,
+      document.getElementById('m3_keputusan').value,
+      document.getElementById('m3_kategori').value,
+      document.getElementById('m3_rincian').value,
+      document.getElementById('m3_pemulihan').value,
+      document.getElementById('m3_ortu').value,
+      document.getElementById('m3_sk').value,
+      document.getElementById('m3_durasi').value,
+      document.getElementById('m3_eval').value,
+      document.getElementById('m3_status').value
+    ];
+    sendAdminRecord('MOD-03', row, e.target);
+  }
+
+  function saveMod4(e) {
+    e.preventDefault();
+    const row = [
+      document.getElementById('m4_noReg').value,
+      document.getElementById('m4_subjek').value,
+      document.getElementById('m4_peran').value,
+      document.getElementById('m4_kebutuhan').value,
+      document.getElementById('m4_layanan').value,
+      document.getElementById('m4_jadwal').value,
+      document.getElementById('m4_petugas').value,
+      document.getElementById('m4_dukungan').value,
+      document.getElementById('m4_perkembangan').value,
+      document.getElementById('m4_tglEval').value,
+      document.getElementById('m4_status').value
+    ];
+    sendAdminRecord('MOD-04', row, e.target);
+  }
+
+  function saveMod5(e) {
+    e.preventDefault();
+    const row = [
+      document.getElementById('m5_noRuj').value,
+      document.getElementById('m5_noReg').value,
+      document.getElementById('m5_tgl').value,
+      document.getElementById('m5_anak').value,
+      document.getElementById('m5_instansi').value,
+      document.getElementById('m5_layanan').value,
+      document.getElementById('m5_persetujuan').value,
+      document.getElementById('m5_surat').value,
+      document.getElementById('m5_hasil').value,
+      document.getElementById('m5_status').value
+    ];
+    sendAdminRecord('MOD-05', row, e.target);
+  }
+
+  function saveMod6Prt(e) {
+    e.preventDefault();
+    const row = [
+      document.getElementById('m6a_kode').value,
+      document.getElementById('m6a_noReg').value,
+      document.getElementById('m6a_samaran').value,
+      document.getElementById('m6a_subjek').value,
+      document.getElementById('m6a_jaminan').value,
+      document.getElementById('m6a_risiko').value,
+      document.getElementById('m6a_mitigasi').value,
+      document.getElementById('m6a_pic').value,
+      document.getElementById('m6a_tgl').value,
+      'Aktif'
+    ];
+    sendAdminRecord('MOD-06-PRT', row, e.target);
+  }
+
+  function saveMod6Log(e) {
+    e.preventDefault();
+    const row = [
+      document.getElementById('m6b_no').value,
+      document.getElementById('m6b_waktu').value,
+      document.getElementById('m6b_nama').value,
+      document.getElementById('m6b_jabatan').value,
+      document.getElementById('m6b_noReg').value,
+      document.getElementById('m6b_tujuan').value,
+      document.getElementById('m6b_media').value,
+      'Sudah Tandatangan',
+      'Disetujui',
+      'Akses tercatat via Web App Admin'
+    ];
+    sendAdminRecord('MOD-06-LOG', row, e.target);
+  }
+
+  function saveMod7(e) {
+    e.preventDefault();
+    const row = [
+      document.getElementById('m7_kode').value,
+      document.getElementById('m7_noReg').value,
+      document.getElementById('m7_waktuKej').value,
+      document.getElementById('m7_jamResp').value,
+      document.getElementById('m7_kondisi').value,
+      document.getElementById('m7_evakuasi').value,
+      document.getElementById('m7_instansi').value,
+      document.getElementById('m7_ortu').value,
+      document.getElementById('m7_status').value
+    ];
+    sendAdminRecord('MOD-07', row, e.target);
+  }
+
+  function sendAdminRecord(moduleKey, row, formEl) {
+    google.script.run.withSuccessHandler(function(res) {
+      alert(res.pesan);
+      if (res.success) {
+        formEl.reset();
+        loadAdminData();
+      }
+    }).saveAdminRecord(adminToken, moduleKey, row);
+  }
+</script>
+</body>
+</html>
